@@ -1,0 +1,5 @@
+岗位：大模型评测实习生
+
+要求具备 Python 基础，能够使用 JSON/JSONL 处理批量数据；了解大模型评测、
+数据质量、评分规则与 Badcase 分析；能够使用 Git/GitHub，并了解 pytest
+自动化测试。了解 FastAPI 或 REST API 者优先。
