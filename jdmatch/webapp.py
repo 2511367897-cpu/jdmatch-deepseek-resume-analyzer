@@ -43,7 +43,14 @@ class JDMatchHandler(BaseHTTPRequestHandler):
             payload = self._read_json()
             jd_text = str(payload.get("jd_text", "")).strip()
             resume_text = str(payload.get("resume_text", "")).strip()
-            use_ai = bool(payload.get("use_ai", True))
+            # Sending résumé text to a third party requires an explicit opt-in.
+            use_ai = payload.get("use_ai", False)
+            if type(use_ai) is not bool:
+                self._send_json(
+                    {"error": "use_ai 必须是 JSON 布尔值 true 或 false。"},
+                    HTTPStatus.BAD_REQUEST,
+                )
+                return
             if not jd_text or not resume_text:
                 self._send_json(
                     {"error": "岗位 JD 和简历文本都不能为空。"},
@@ -71,7 +78,10 @@ class JDMatchHandler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0"))
         if length <= 0 or length > 2_000_000:
             raise ValueError("invalid content length")
-        return json.loads(self.rfile.read(length).decode("utf-8"))
+        payload = json.loads(self.rfile.read(length).decode("utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("expected a JSON object")
+        return payload
 
     def _send_json(self, data: dict, status: HTTPStatus = HTTPStatus.OK) -> None:
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
